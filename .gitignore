@@ -1,0 +1,302 @@
+# =============================================================================
+# TDXLocalKit .gitignore
+# =============================================================================
+# 说明：
+# - 保留源码、测试、文档、pyproject.toml、README.md 等项目资产
+# - 忽略虚拟环境、缓存、构建产物、IDE 本地配置、系统临时文件
+# - 适用于 Python / pytest / ruff / mypy / coverage / Windows 开发环境
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# Python bytecode / cache
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extension / compiled artifacts
+*.so
+*.pyd
+*.dll
+*.dylib
+
+
+# -----------------------------------------------------------------------------
+# Virtual environments
+# -----------------------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+.env/
+.python-version
+
+
+# -----------------------------------------------------------------------------
+# Python packaging / build artifacts
+# -----------------------------------------------------------------------------
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+*.egg
+*.whl
+pip-wheel-metadata/
+
+# Editable install metadata / local package metadata
+*.dist-info/
+# 例外：通常 dist-info 不应出现在源码树中；当前 .venv 已整体忽略，因此这里主要防止误提交
+
+
+# -----------------------------------------------------------------------------
+# PyInstaller / executable build artifacts
+# -----------------------------------------------------------------------------
+*.manifest
+*.spec
+
+
+# -----------------------------------------------------------------------------
+# Test / coverage artifacts
+# -----------------------------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.cache/
+nosetests.xml
+test-results/
+junit.xml
+
+
+# -----------------------------------------------------------------------------
+# Type checker / linter / formatter cache
+# -----------------------------------------------------------------------------
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+.ruff_cache/
+
+.pyre/
+.pytype/
+
+
+# -----------------------------------------------------------------------------
+# Tool-specific cache / temp
+# -----------------------------------------------------------------------------
+.cache/
+*.cache
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+
+
+# -----------------------------------------------------------------------------
+# Logs
+# -----------------------------------------------------------------------------
+*.log
+logs/
+log/
+
+
+# -----------------------------------------------------------------------------
+# Local environment variables / secrets
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.template
+
+*.local
+*.secret
+*.secrets
+
+# 常见密钥文件，稳妥忽略
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+
+
+# -----------------------------------------------------------------------------
+# IDE / editor settings
+# -----------------------------------------------------------------------------
+
+# VS Code
+# 如果团队希望共享 launch.json/settings.json，可注释掉下面两行，
+# 并改为只忽略 .vscode 下的本地文件。
+.vscode/
+# .vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains / PyCharm
+.idea/
+*.iml
+
+# Visual Studio
+.vs/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim / Neovim
+*.swp
+*.swo
+*~
+.nvim.lua
+
+# Emacs
+.#*
+\#*\#
+.emacs.desktop
+.emacs.desktop.lock
+
+
+# -----------------------------------------------------------------------------
+# OS generated files
+# -----------------------------------------------------------------------------
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux
+*~
+
+
+# -----------------------------------------------------------------------------
+# Project-local runtime data / generated data
+# -----------------------------------------------------------------------------
+# 如果后续项目会生成导出数据、解析缓存、临时样本，可使用这些目录。
+# 当前目录清单中未发现这些目录，预留是安全的。
+tmp/
+temp/
+.cache/
+runtime/
+outputs/
+output/
+exports/
+export/
+reports/
+report/
+
+# 本地样本或真实行情数据建议不要提交，除非是专门设计的 fixture。
+data/
+local-data/
+tdx-data/
+fixtures-local/
+
+# 保留测试 fixtures，若未来存在 tests/fixtures 应正常提交
+!tests/fixtures/
+!tests/fixtures/**
+
+
+# -----------------------------------------------------------------------------
+# Documentation build outputs
+# -----------------------------------------------------------------------------
+docs/_build/
+site/
+public/
+
+
+# -----------------------------------------------------------------------------
+# Python notebooks
+# -----------------------------------------------------------------------------
+.ipynb_checkpoints/
+
+
+# -----------------------------------------------------------------------------
+# SQLite / local databases
+# -----------------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+
+
+# -----------------------------------------------------------------------------
+# Archives / compressed files
+# -----------------------------------------------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+
+# -----------------------------------------------------------------------------
+# Generated binary / large data files
+# -----------------------------------------------------------------------------
+*.bin
+*.dat
+*.day
+*.lc1
+*.lc5
+*.tnf
+*.dbf
+
+# 注意：
+# 如果项目未来需要提交“小型二进制 fixture”，建议放在 tests/fixtures/ 下，
+# 并用下面的例外规则显式保留。
+!tests/fixtures/**/*.bin
+!tests/fixtures/**/*.dat
+!tests/fixtures/**/*.day
+!tests/fixtures/**/*.lc1
+!tests/fixtures/**/*.lc5
+!tests/fixtures/**/*.tnf
+!tests/fixtures/**/*.dbf
+
+
+# -----------------------------------------------------------------------------
+# Keep important project files
+# -----------------------------------------------------------------------------
+!.gitignore
+!README.md
+!pyproject.toml
+!tdxlocalkit/
+!tdxlocalkit/**
+!tests/
+!tests/**
+!docs/
+!docs/**
+!*.md
+
+
+# -----------------------------------------------------------------------------
+# Explicitly ignore existing generated directories from current scan
+# -----------------------------------------------------------------------------
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Python cache under source/tests
+tdxlocalkit/**/__pycache__/
+tests/**/__pycache__/

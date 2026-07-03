@@ -1,0 +1,108 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tdxlocalkit"
+version = "0.1.0.dev0"
+description = "A Python SDK for parsing and accessing local TongDaXin data files."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "TDXLocalKit Developers" }
+]
+keywords = [
+  "tdx",
+  "tongdaxin",
+  "stock",
+  "market-data",
+  "local-data",
+  "parser"
+]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+pandas = [
+  "pandas>=2.0"
+]
+polars = [
+  "polars>=1.0"
+]
+arrow = [
+  "pyarrow>=15.0"
+]
+dbf = [
+  "dbfread>=2.0"
+]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "ruff>=0.5",
+  "mypy>=1.10",
+  "build>=1.2",
+]
+all = [
+  "pandas>=2.0",
+  "polars>=1.0",
+  "pyarrow>=15.0",
+  "dbfread>=2.0",
+]
+
+[project.urls]
+Homepage = "https://example.com/tdxlocalkit"
+Documentation = "https://example.com/tdxlocalkit/docs"
+Repository = "https://example.com/tdxlocalkit/repo"
+Issues = "https://example.com/tdxlocalkit/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tdxlocalkit"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "integration: integration tests",
+  "performance: performance tests",
+  "optional: optional dependency tests",
+  "slow: slow tests",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "B",
+  "UP",
+]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+warn_unused_configs = true
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = false
+check_untyped_defs = true
