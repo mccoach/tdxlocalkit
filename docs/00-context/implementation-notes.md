@@ -464,3 +464,144 @@ tdxlocalkit/formats/kline_binary.py
 2. 文件不存在应使用 `TdxFileNotFoundError`，不得抛裸 `FileNotFoundError`；
 3. parser 层仍不得做根目录识别；
 4. 不要提前实现 TNF、DAY 或 TdxLocal。
+
+---
+
+## 10. 2026-07-03：完成 Phase 1.3 Reader 与格式工具
+
+### 背景
+
+Phase 1.3 的目标是为后续 TNF、DAY、minute、needini 等 parser 提供底层文件读取能力和通用格式校验能力。
+
+本阶段不实现具体 parser，不构造领域模型，不引入 pandas、polars 或 pyarrow。
+
+### 实现说明
+
+本轮完成 IO reader 与 formats 工具初版。
+
+新增或扩展 IO 文件：
+
+```text
+tdxlocalkit/io/filesystem.py
+tdxlocalkit/io/binary_reader.py
+tdxlocalkit/io/encoding.py
+tdxlocalkit/io/text_reader.py
+tdxlocalkit/io/__init__.py
+```
+
+新增 formats 文件：
+
+```text
+tdxlocalkit/formats/__init__.py
+tdxlocalkit/formats/fixed_binary.py
+tdxlocalkit/formats/ini_like.py
+tdxlocalkit/formats/kline_binary.py
+```
+
+核心能力：
+
+1. `ensure_file_exists()`；
+2. `get_file_size()`；
+3. `read_bytes()`；
+4. `read_binary_file()`；
+5. `read_bytes_range()`；
+6. `iter_fixed_records()`；
+7. `DecodedText`；
+8. `decode_text_with_fallback()`；
+9. `read_text()`；
+10. `read_text_with_fallback()`；
+11. `FixedRecordLayout`；
+12. `validate_fixed_record_file()`；
+13. `calculate_fixed_record_count()`；
+14. `split_fixed_records()`；
+15. `IniLikeLine`；
+16. `iter_ini_like_lines()`；
+17. `parse_ini_like_text()`；
+18. `validate_kline_file_size()`；
+19. `calculate_kline_record_count()`。
+
+错误策略：
+
+1. 文件不存在使用 `TdxFileNotFoundError`；
+2. 文件格式或读取失败使用 `TdxFileFormatError`；
+3. 编码失败使用 `TdxDecodeError`；
+4. 参数非法使用 `TdxValidationError`；
+5. 不向项目 API 泄露裸 `FileNotFoundError`。
+
+编码 fallback 策略：
+
+1. 默认编码顺序为 `gbk`、`utf-8`、`cp936`、`latin1`；
+2. 底层 IO 返回 `DecodedText.used_fallback`；
+3. 后续 parser 可将 fallback 转换为 `ParseWarning(code="ENCODING_FALLBACK")`。
+
+本轮还完成测试职责修正，将误放在源码目录下的测试文件：
+
+```text
+tdxlocalkit/domain/common/test_market.py
+tdxlocalkit/domain/common/test_security_id.py
+```
+
+迁移到：
+
+```text
+tests/unit/domain/common/test_market.py
+tests/unit/domain/common/test_security_id.py
+```
+
+### 测试说明
+
+本轮本地验证结果：
+
+```text
+pytest：112 passed
+ruff check .：All checks passed
+ruff format --check .：43 files already formatted
+```
+
+### 相关文件
+
+```text
+E:\AppProject\TDXLocalKit\tdxlocalkit\io\filesystem.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\io\binary_reader.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\io\encoding.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\io\text_reader.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\io\__init__.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\formats\__init__.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\formats\fixed_binary.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\formats\ini_like.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\formats\kline_binary.py
+E:\AppProject\TDXLocalKit\tests\unit\io\test_filesystem.py
+E:\AppProject\TDXLocalKit\tests\unit\io\test_binary_reader.py
+E:\AppProject\TDXLocalKit\tests\unit\io\test_encoding.py
+E:\AppProject\TDXLocalKit\tests\unit\io\test_text_reader.py
+E:\AppProject\TDXLocalKit\tests\unit\formats\test_fixed_binary.py
+E:\AppProject\TDXLocalKit\tests\unit\formats\test_ini_like.py
+E:\AppProject\TDXLocalKit\tests\unit\formats\test_kline_binary.py
+E:\AppProject\TDXLocalKit\tests\unit\domain\common\test_market.py
+E:\AppProject\TDXLocalKit\tests\unit\domain\common\test_security_id.py
+```
+
+### 后续事项
+
+下一步进入 Phase 1.4：TNF parser。
+
+优先实现：
+
+```text
+tdxlocalkit/domain/security/models.py
+tdxlocalkit/domain/security/enums.py
+tdxlocalkit/domain/security/spec.py
+tdxlocalkit/domain/security/tnf.py
+tdxlocalkit/domain/security/classifier.py
+tests/unit/domain/security/
+```
+
+注意：
+
+1. TNF parser 必须复用 Phase 1.3 的 reader 与 fixed_binary 工具；
+2. TNF parser 默认返回 `ParseResult`；
+3. 不得依赖 pandas；
+4. 未知字段不得丢弃；
+5. 必须使用 `SecurityId`；
+6. 必须新增 FileSpec；
+7. 必须更新 TNF 文件格式文档。

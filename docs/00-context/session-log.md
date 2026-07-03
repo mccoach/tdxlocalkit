@@ -39,6 +39,7 @@ YYYY-MM-DD-phase-x.x-topic.md
 | 2026-07-02 | Phase 0.5 | 文档体系与开发机制建立 | 历史追溯 | 已完成 | `docs/06-sessions/2026-07-02-phase-0.5-doc-system.md` |
 | 2026-07-02 | Phase 1.1 | 工程初始化与核心类型初版 | 历史追溯 | 已完成 | `docs/06-sessions/2026-07-02-phase-1.1-core-types.md` |
 | 2026-07-03 | Phase 1.2 | TDX 根目录识别 | 实际开发 | 已完成 | `docs/06-sessions/2026-07-03-phase-1.2-root-locator.md` |
+| 2026-07-03 | Phase 1.3 | Reader 与格式工具 | 实际开发 | 已完成 | `docs/06-sessions/2026-07-03-phase-1.3-reader-format-tools.md` |
 
 ---
 
@@ -47,43 +48,65 @@ YYYY-MM-DD-phase-x.x-topic.md
 最近一次已完成的实际开发会话是：
 
 ```text
-2026-07-03 Phase 1.2：TDX 根目录识别
+2026-07-03 Phase 1.3：Reader 与格式工具
 ```
 
 该会话完成了：
 
-- 创建 `tdxlocalkit/io/__init__.py`；
-- 创建 `tdxlocalkit/io/filesystem.py`；
-- 创建 `tdxlocalkit/io/path_resolver.py`；
-- 实现 `normalize_path()`；
-- 实现 `TdxRootCandidate`；
-- 实现 `TdxRootDiagnosticReport`；
-- 实现 `TdxRootDiagnostic`；
-- 实现 `TdxRootLocator`；
-- 实现当前路径强特征识别；
-- 实现向上搜索最多 4 级；
-- 实现向下搜索直接子目录 1 层；
-- 实现自动修正 `TdxRootWarning`；
-- 实现多候选 `TdxRootAmbiguousError`；
-- 实现找不到 `TdxRootNotFoundError`；
-- 实现 `strict=True` 不自动修正；
-- 实现 `auto_locate=False` 不自动搜索；
-- 编写 `tests/unit/io/test_path_resolver.py`；
-- 补齐 `tests/__init__.py` 与 `tests/unit/__init__.py`，修复 pytest 收集 `io` 目录与标准库 `io` 冲突；
+- 扩展 `tdxlocalkit/io/filesystem.py`；
+- 实现 `ensure_file_exists()`；
+- 实现 `get_file_size()`；
+- 实现 `read_bytes()`；
+- 创建 `tdxlocalkit/io/binary_reader.py`；
+- 实现 `read_binary_file()`；
+- 实现 `read_bytes_range()`；
+- 实现 `iter_fixed_records()`；
+- 创建 `tdxlocalkit/io/encoding.py`；
+- 实现 `DecodedText`；
+- 实现 `decode_text_with_fallback()`；
+- 创建 `tdxlocalkit/io/text_reader.py`；
+- 实现 `read_text()`；
+- 实现 `read_text_with_fallback()`；
+- 创建 `tdxlocalkit/formats/__init__.py`；
+- 创建 `tdxlocalkit/formats/fixed_binary.py`；
+- 实现 `FixedRecordLayout`；
+- 实现 `validate_fixed_record_file()`；
+- 实现 `calculate_fixed_record_count()`；
+- 实现 `split_fixed_records()`；
+- 创建 `tdxlocalkit/formats/ini_like.py`；
+- 实现 `IniLikeLine`；
+- 实现 `iter_ini_like_lines()`；
+- 实现 `parse_ini_like_text()`；
+- 创建 `tdxlocalkit/formats/kline_binary.py`；
+- 实现 `KLINE_RECORD_SIZE`、`DAY_RECORD_SIZE`、`MINUTE_RECORD_SIZE`；
+- 实现 `validate_kline_file_size()`；
+- 实现 `calculate_kline_record_count()`；
+- 新增 `tests/unit/io/test_filesystem.py`；
+- 新增 `tests/unit/io/test_binary_reader.py`；
+- 新增 `tests/unit/io/test_encoding.py`；
+- 新增 `tests/unit/io/test_text_reader.py`；
+- 新增 `tests/unit/formats/test_fixed_binary.py`；
+- 新增 `tests/unit/formats/test_ini_like.py`；
+- 新增 `tests/unit/formats/test_kline_binary.py`；
+- 将 `tdxlocalkit/domain/common/test_market.py` 迁移到 `tests/unit/domain/common/test_market.py`；
+- 将 `tdxlocalkit/domain/common/test_security_id.py` 迁移到 `tests/unit/domain/common/test_security_id.py`；
+- 删除源码目录中误放的测试文件；
 - 完成本地测试验证。
 
 本轮验证结果：
 
 ```text
-pytest：45 passed
+ruff check . --fix：All checks passed
+ruff format .：43 files left unchanged
 ruff check .：All checks passed
-ruff format --check .：26 files already formatted
+ruff format --check .：43 files already formatted
+pytest：112 passed in 0.77s
 ```
 
 根据当前项目状态，项目已进入：
 
 ```text
-Phase 1.3：Reader 与格式工具
+Phase 1.4：TNF parser
 ```
 
 ---
@@ -93,30 +116,41 @@ Phase 1.3：Reader 与格式工具
 下一步唯一动作：
 
 ```text
-继续 Phase 1.3：实现 Reader 与格式工具。
+继续 Phase 1.4：实现 TNF parser。
 ```
 
 应优先实现：
 
 ```text
-E:\AppProject\TDXLocalKit\tdxlocalkit\io\filesystem.py
-E:\AppProject\TDXLocalKit\tdxlocalkit\io\binary_reader.py
-E:\AppProject\TDXLocalKit\tdxlocalkit\io\text_reader.py
-E:\AppProject\TDXLocalKit\tdxlocalkit\io\encoding.py
-E:\AppProject\TDXLocalKit\tdxlocalkit\formats\__init__.py
-E:\AppProject\TDXLocalKit\tdxlocalkit\formats\fixed_binary.py
-E:\AppProject\TDXLocalKit\tdxlocalkit\formats\ini_like.py
-E:\AppProject\TDXLocalKit\tdxlocalkit\formats\kline_binary.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\domain\security\__init__.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\domain\security\models.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\domain\security\enums.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\domain\security\spec.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\domain\security\tnf.py
+E:\AppProject\TDXLocalKit\tdxlocalkit\domain\security\classifier.py
+E:\AppProject\TDXLocalKit\tests\unit\domain\security\__init__.py
+E:\AppProject\TDXLocalKit\tests\unit\domain\security\test_models.py
+E:\AppProject\TDXLocalKit\tests\unit\domain\security\test_spec.py
+E:\AppProject\TDXLocalKit\tests\unit\domain\security\test_tnf.py
+E:\AppProject\TDXLocalKit\tests\unit\domain\security\test_classifier.py
 ```
 
 实现必须遵守：
 
 ```text
 E:\AppProject\TDXLocalKit\docs\01-architecture\architecture.md
-E:\AppProject\TDXLocalKit\docs\01-architecture\logging-design.md
-E:\AppProject\TDXLocalKit\docs\01-architecture\compatibility.md
+E:\AppProject\TDXLocalKit\docs\01-architecture\data-models.md
+E:\AppProject\TDXLocalKit\docs\01-architecture\schema-policy.md
+E:\AppProject\TDXLocalKit\docs\01-architecture\api-design.md
 E:\AppProject\TDXLocalKit\docs\02-development\development-guideline.md
+E:\AppProject\TDXLocalKit\docs\02-development\extension-guide.md
 E:\AppProject\TDXLocalKit\docs\05-testing\testing-strategy.md
+E:\AppProject\TDXLocalKit\docs\03-file-formats\tnf.md
+E:\AppProject\TDXLocalKit\docs\04-adr\0001-use-domain-layered-architecture.md
+E:\AppProject\TDXLocalKit\docs\04-adr\0002-parser-does-not-depend-on-pandas.md
+E:\AppProject\TDXLocalKit\docs\04-adr\0003-security-id-is-market-plus-code.md
+E:\AppProject\TDXLocalKit\docs\04-adr\0004-use-filespec-and-crack-status.md
+E:\AppProject\TDXLocalKit\docs\04-adr\0005-preserve-unknown-fields.md
 ```
 
 ---
@@ -139,16 +173,16 @@ E:\AppProject\TDXLocalKit\docs\05-testing\testing-strategy.md
 
 ## 6. 下一轮计划记录
 
-下一轮完成 Phase 1.3 后，应新增：
+下一轮完成 Phase 1.4 后，应新增：
 
 ```text
-E:\AppProject\TDXLocalKit\docs\06-sessions\2026-07-03-phase-1.3-reader-format-tools.md
+E:\AppProject\TDXLocalKit\docs\06-sessions\2026-07-03-phase-1.4-tnf-parser.md
 ```
 
 并在本文件 `## 2. 会话索引` 中追加一行，例如：
 
 ```markdown
-| 2026-07-03 | Phase 1.3 | Reader 与格式工具 | 实际开发 | 已完成 | `docs/06-sessions/2026-07-03-phase-1.3-reader-format-tools.md` |
+| 2026-07-03 | Phase 1.4 | TNF parser | 实际开发 | 已完成 | `docs/06-sessions/2026-07-03-phase-1.4-tnf-parser.md` |
 ```
 
-如果 Phase 1.3 未在同一天完成，应按实际日期命名 session 文件。
+如果 Phase 1.4 未在同一天完成，应按实际日期命名 session 文件。

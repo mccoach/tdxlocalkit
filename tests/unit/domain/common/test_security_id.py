@@ -1,10 +1,12 @@
+from __future__ import annotations
+
 import pytest
 
 from tdxlocalkit.core.errors import TdxValidationError
 from tdxlocalkit.domain.common import Market, SecurityId
 
 
-def test_security_id_properties():
+def test_security_id_properties() -> None:
     sid = SecurityId(Market.SH, "600519")
 
     assert sid.market is Market.SH
@@ -29,7 +31,7 @@ def test_security_id_properties():
         (" sz000001 ", Market.SZ, "000001"),
     ],
 )
-def test_security_id_from_string_supported(value, market, code):
+def test_security_id_from_string_supported(value: str, market: Market, code: str) -> None:
     sid = SecurityId.from_string(value)
 
     assert sid.market is market
@@ -50,22 +52,22 @@ def test_security_id_from_string_supported(value, market, code):
         "abc",
     ],
 )
-def test_security_id_from_string_invalid(value):
+def test_security_id_from_string_invalid(value: str) -> None:
     with pytest.raises(TdxValidationError):
         SecurityId.from_string(value)
 
 
-def test_security_id_reject_invalid_code():
+def test_security_id_reject_invalid_code() -> None:
     with pytest.raises(TdxValidationError):
         SecurityId(Market.SH, "60051")
 
 
-def test_security_id_reject_non_market():
+def test_security_id_reject_non_market() -> None:
     with pytest.raises(TdxValidationError):
         SecurityId("sh", "600519")  # type: ignore[arg-type]
 
 
-def test_security_id_filename_reject_empty_ext():
+def test_security_id_filename_reject_empty_ext() -> None:
     sid = SecurityId(Market.SH, "600519")
 
     with pytest.raises(TdxValidationError):

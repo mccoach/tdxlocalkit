@@ -405,6 +405,93 @@ TdxRootLocator
 
 ---
 
+## 12A. Reader 与 formats 工具开发规范
+
+截至 2026-07-03，Phase 1.3 已实现底层 Reader 与通用格式工具初版。
+
+### 12A.1 IO Reader 职责
+
+`tdxlocalkit/io/` 中的 reader 只负责：
+
+1. 文件存在性检查；
+2. 文件大小读取；
+3. bytes 读取；
+4. 二进制 range 读取；
+5. 固定长度记录迭代；
+6. 文本读取；
+7. 编码 fallback。
+
+不得负责：
+
+1. 证券业务规则；
+2. 具体文件字段解释；
+3. parser warning 收集；
+4. pandas / polars / pyarrow 导出；
+5. 根目录以外的业务路径推断。
+
+### 12A.2 formats 职责
+
+`tdxlocalkit/formats/` 只负责通用文件结构工具：
+
+1. 定长二进制记录大小校验；
+2. 定长记录数量计算；
+3. bytes 切分为定长记录；
+4. INI-like 文本行解析；
+5. K 线二进制文件大小校验。
+
+不得负责：
+
+1. TNF parser；
+2. DAY parser；
+3. minute parser；
+4. needini parser；
+5. 领域模型构造；
+6. SecurityId 构造。
+
+### 12A.3 错误处理
+
+Reader 与 formats 工具必须使用项目自定义错误：
+
+| 场景 | 错误 |
+|---|---|
+| 文件不存在 | `TdxFileNotFoundError` |
+| 文件读取失败 | `TdxFileFormatError` |
+| 文件大小不符合结构 | `TdxFileFormatError` |
+| 编码失败 | `TdxDecodeError` |
+| 参数非法 | `TdxValidationError` |
+
+不得向项目 API 泄露裸 `FileNotFoundError`。
+
+### 12A.4 测试文件位置
+
+测试文件必须放在：
+
+```text
+tests/
+```
+
+不得放在：
+
+```text
+tdxlocalkit/
+```
+
+本轮已将误放的测试文件：
+
+```text
+tdxlocalkit/domain/common/test_market.py
+tdxlocalkit/domain/common/test_security_id.py
+```
+
+迁移到：
+
+```text
+tests/unit/domain/common/test_market.py
+tests/unit/domain/common/test_security_id.py
+```
+
+---
+
 ## 13. 禁止事项
 
 禁止：

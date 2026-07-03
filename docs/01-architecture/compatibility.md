@@ -167,6 +167,53 @@ latin1
 
 编码回退应记录 warning。
 
+### 5.1 当前实现状态
+
+截至 2026-07-03，Phase 1.3 已实现文本编码 fallback 初版。
+
+实现位置：
+
+```text
+tdxlocalkit/io/encoding.py
+tdxlocalkit/io/text_reader.py
+```
+
+默认编码顺序：
+
+```python
+("gbk", "utf-8", "cp936", "latin1")
+```
+
+核心对象：
+
+```python
+DecodedText
+```
+
+字段：
+
+```python
+text: str
+encoding: str
+used_fallback: bool
+```
+
+当前策略：
+
+1. `decode_text_with_fallback()` 按编码列表顺序尝试解码；
+2. 首个编码成功时 `used_fallback=False`；
+3. 非首个编码成功时 `used_fallback=True`；
+4. 全部编码失败时抛出 `TdxDecodeError`；
+5. 空编码列表或空编码名抛出 `TdxValidationError`；
+6. 底层 IO 不直接生成 `ParseWarning`，后续 parser 可根据 `DecodedText.used_fallback` 转换为 `ParseWarning(code="ENCODING_FALLBACK", ...)`。
+
+当前已通过测试覆盖：
+
+```text
+tests/unit/io/test_encoding.py
+tests/unit/io/test_text_reader.py
+```
+
 ---
 
 ## 6. 市场文件兼容
@@ -231,6 +278,38 @@ vipdoc/bj/lday 缺失
 2. 不应写入通达信原始目录；
 3. 缓存文件如需写入，应写到用户指定缓存目录；
 4. 初期只做只读解析。
+
+### 8.1 当前文件读取实现状态
+
+截至 2026-07-03，Phase 1.3 已实现基础文件读取辅助函数。
+
+实现位置：
+
+```text
+tdxlocalkit/io/filesystem.py
+tdxlocalkit/io/binary_reader.py
+```
+
+当前能力：
+
+1. 文件存在性检查；
+2. 普通文件检查；
+3. 文件大小读取；
+4. 完整 bytes 读取；
+5. 二进制 range 读取；
+6. 固定长度记录迭代。
+
+错误策略：
+
+| 场景 | 当前错误 |
+|---|---|
+| 文件不存在 | `TdxFileNotFoundError` |
+| 路径不是普通文件 | `TdxFileNotFoundError` |
+| 文件读取失败 | `TdxFileFormatError` |
+| range 读取越界或不足 | `TdxFileFormatError` |
+| 参数非法 | `TdxValidationError` |
+
+当前实现避免向项目 API 泄露裸 `FileNotFoundError`。
 
 ---
 

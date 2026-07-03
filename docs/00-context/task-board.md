@@ -103,15 +103,15 @@
 
 | ID | 任务 | 状态 | 优先级 | 依赖 | 验收标准 |
 |---|---|---|---|---|---|
-| P1.3-001 | 实现 `io/filesystem.py` | Todo | P0 | P1.1 | 文件存在性与大小检查通过 |
-| P1.3-002 | 实现 `io/binary_reader.py` | Todo | P0 | P1.3-001 | 固定记录读取测试通过 |
-| P1.3-003 | 实现 `io/text_reader.py` | Todo | P0 | P1.3-001 | 编码回退测试通过 |
-| P1.3-004 | 实现 `io/encoding.py` | Todo | P1 | P1.3-003 | GBK/UTF-8 fallback 测试通过 |
-| P1.3-005 | 实现 `formats/fixed_binary.py` | Todo | P0 | P1.3-002 | 文件长度校验测试通过 |
-| P1.3-006 | 实现 `formats/ini_like.py` | Todo | P1 | P1.3-003 | INI 样式解析测试通过 |
-| P1.3-007 | 实现 `formats/kline_binary.py` | Todo | P1 | P1.3-002 | K 线基础结构测试通过 |
+| P1.3-001 | 实现 `io/filesystem.py` | Done | P0 | P1.1 | 文件存在性与大小检查通过 |
+| P1.3-002 | 实现 `io/binary_reader.py` | Done | P0 | P1.3-001 | 固定记录读取测试通过 |
+| P1.3-003 | 实现 `io/text_reader.py` | Done | P0 | P1.3-001 | 编码回退测试通过 |
+| P1.3-004 | 实现 `io/encoding.py` | Done | P1 | P1.3-003 | GBK/UTF-8 fallback 测试通过 |
+| P1.3-005 | 实现 `formats/fixed_binary.py` | Done | P0 | P1.3-002 | 文件长度校验测试通过 |
+| P1.3-006 | 实现 `formats/ini_like.py` | Done | P1 | P1.3-003 | INI 样式解析测试通过 |
+| P1.3-007 | 实现 `formats/kline_binary.py` | Done | P1 | P1.3-002 | K 线基础结构测试通过 |
 
-> Phase 1.2 已完成。下一轮开发应从本阶段开始，优先实现底层 Reader 与通用格式工具。
+> Phase 1.3 已完成。下一轮开发应进入 Phase 1.4：TNF parser。
 
 ---
 

@@ -504,6 +504,67 @@ ruff format --check .：26 files already formatted
 
 ---
 
+## 7A. Reader 与 formats 工具测试当前实现状态
+
+截至 2026-07-03，Phase 1.3 已新增 Reader 与 formats 工具测试。
+
+新增 IO 测试：
+
+```text
+tests/unit/io/test_filesystem.py
+tests/unit/io/test_binary_reader.py
+tests/unit/io/test_encoding.py
+tests/unit/io/test_text_reader.py
+```
+
+新增 formats 测试：
+
+```text
+tests/unit/formats/__init__.py
+tests/unit/formats/test_fixed_binary.py
+tests/unit/formats/test_ini_like.py
+tests/unit/formats/test_kline_binary.py
+```
+
+迁移 domain/common 测试：
+
+```text
+tests/unit/domain/__init__.py
+tests/unit/domain/common/__init__.py
+tests/unit/domain/common/test_market.py
+tests/unit/domain/common/test_security_id.py
+```
+
+已覆盖：
+
+1. 文件存在性检查；
+2. 路径是目录时抛项目自定义错误；
+3. 文件大小读取；
+4. bytes 读取；
+5. 二进制 range 读取；
+6. 固定长度记录迭代；
+7. 固定记录文件大小对齐校验；
+8. 固定记录数量计算；
+9. bytes 切分为定长记录；
+10. GBK 解码；
+11. UTF-8 到 GBK fallback；
+12. 解码失败抛 `TdxDecodeError`；
+13. INI-like section/key/value 解析；
+14. INI-like 非法行错误；
+15. K 线 32 字节记录大小校验；
+16. `Market` 测试位于 `tests/unit/domain/common/`；
+17. `SecurityId` 测试位于 `tests/unit/domain/common/`。
+
+本轮验证结果：
+
+```text
+pytest：112 passed
+ruff check .：All checks passed
+ruff format --check .：43 files already formatted
+```
+
+---
+
 ## 8. SecurityId 测试
 
 ### 8.1 标准格式

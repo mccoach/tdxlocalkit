@@ -88,6 +88,49 @@ class ParseWarning:
     context: dict[str, Any] | None = None
 ```
 
+### 5.1 编码 fallback 当前实现状态
+
+截至 2026-07-03，Phase 1.3 已实现编码 fallback 的底层能力。
+
+实现位置：
+
+```text
+tdxlocalkit/io/encoding.py
+tdxlocalkit/io/text_reader.py
+```
+
+当前底层 IO 返回：
+
+```python
+DecodedText(
+    text=...,
+    encoding=...,
+    used_fallback=...,
+)
+```
+
+当前策略：
+
+1. `io/encoding.py` 不直接构造 `ParseWarning`；
+2. `io/text_reader.py` 不直接依赖 parser 层；
+3. fallback 事实通过 `DecodedText.used_fallback` 暴露；
+4. 后续具体 parser 可以将 fallback 转换为：
+
+```python
+ParseWarning(
+    code="ENCODING_FALLBACK",
+    message="...",
+    context={"encoding": "..."},
+)
+```
+
+原因：
+
+```text
+ParseWarning 属于 parser 结果语义；
+底层 IO 层只负责解码事实，不负责 parser warning 收集。
+```
+
 ---
 
 ## 6. Python warning 使用场景

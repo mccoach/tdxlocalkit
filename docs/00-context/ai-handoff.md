@@ -23,26 +23,29 @@ core / io / formats / domain / client / export / storage
 当前处于：
 
 ```text
-Phase 1.3：Reader 与格式工具
+Phase 1.4：TNF parser
 ```
 
 Phase 1.1 核心类型与错误体系初版已经完成。
 
 Phase 1.2 TDX 根目录识别已经完成。
 
+Phase 1.3 Reader 与格式工具已经完成。
+
 下一步需要实现：
 
 ```text
-tdxlocalkit/io/binary_reader.py
-tdxlocalkit/io/text_reader.py
-tdxlocalkit/io/encoding.py
-tdxlocalkit/formats/fixed_binary.py
-tdxlocalkit/formats/ini_like.py
-tdxlocalkit/formats/kline_binary.py
-tests/unit/io/test_binary_reader.py
-tests/unit/io/test_text_reader.py
-tests/unit/io/test_encoding.py
-tests/unit/formats/test_fixed_binary.py
+tdxlocalkit/domain/security/__init__.py
+tdxlocalkit/domain/security/models.py
+tdxlocalkit/domain/security/enums.py
+tdxlocalkit/domain/security/spec.py
+tdxlocalkit/domain/security/tnf.py
+tdxlocalkit/domain/security/classifier.py
+tests/unit/domain/security/__init__.py
+tests/unit/domain/security/test_models.py
+tests/unit/domain/security/test_spec.py
+tests/unit/domain/security/test_tnf.py
+tests/unit/domain/security/test_classifier.py
 ```
 
 ---
@@ -92,27 +95,48 @@ tests/unit/formats/test_fixed_binary.py
 最近完成：
 
 ```text
-1. 创建 tdxlocalkit/io/__init__.py；
-2. 创建 tdxlocalkit/io/filesystem.py；
-3. 创建 tdxlocalkit/io/path_resolver.py；
-4. 实现 normalize_path()；
-5. 实现 TdxRootCandidate；
-6. 实现 TdxRootDiagnosticReport；
-7. 实现 TdxRootDiagnostic；
-8. 实现 TdxRootLocator；
-9. 实现当前路径强特征识别；
-10. 实现向上搜索最多 4 级；
-11. 实现向下搜索直接子目录 1 层；
-12. 实现自动修正 TdxRootWarning；
-13. 实现多候选 TdxRootAmbiguousError；
-14. 实现找不到 TdxRootNotFoundError；
-15. 实现 strict=True 不自动修正；
-16. 实现 auto_locate=False 不自动搜索；
-17. 编写 tests/unit/io/test_path_resolver.py；
-18. 补齐 tests/__init__.py 与 tests/unit/__init__.py，修复 pytest 收集 io 目录与标准库 io 冲突；
-19. 本地测试通过：pytest 45 passed；
-20. 本地 lint 通过：ruff check . All checks passed；
-21. 本地 format 检查通过：ruff format --check . 26 files already formatted。
+1. 扩展 tdxlocalkit/io/filesystem.py；
+2. 实现 ensure_file_exists()；
+3. 实现 get_file_size()；
+4. 实现 read_bytes()；
+5. 创建 tdxlocalkit/io/binary_reader.py；
+6. 实现 read_binary_file()；
+7. 实现 read_bytes_range()；
+8. 实现 iter_fixed_records()；
+9. 创建 tdxlocalkit/io/encoding.py；
+10. 实现 DecodedText；
+11. 实现 decode_text_with_fallback()；
+12. 默认编码顺序为 gbk / utf-8 / cp936 / latin1；
+13. 创建 tdxlocalkit/io/text_reader.py；
+14. 实现 read_text()；
+15. 实现 read_text_with_fallback()；
+16. 创建 tdxlocalkit/formats/__init__.py；
+17. 创建 tdxlocalkit/formats/fixed_binary.py；
+18. 实现 FixedRecordLayout；
+19. 实现 validate_fixed_record_file()；
+20. 实现 calculate_fixed_record_count()；
+21. 实现 split_fixed_records()；
+22. 创建 tdxlocalkit/formats/ini_like.py；
+23. 实现 IniLikeLine；
+24. 实现 iter_ini_like_lines()；
+25. 实现 parse_ini_like_text()；
+26. 创建 tdxlocalkit/formats/kline_binary.py；
+27. 实现 KLINE_RECORD_SIZE / DAY_RECORD_SIZE / MINUTE_RECORD_SIZE；
+28. 实现 validate_kline_file_size()；
+29. 实现 calculate_kline_record_count()；
+30. 新增 tests/unit/io/test_filesystem.py；
+31. 新增 tests/unit/io/test_binary_reader.py；
+32. 新增 tests/unit/io/test_encoding.py；
+33. 新增 tests/unit/io/test_text_reader.py；
+34. 新增 tests/unit/formats/test_fixed_binary.py；
+35. 新增 tests/unit/formats/test_ini_like.py；
+36. 新增 tests/unit/formats/test_kline_binary.py；
+37. 将 tdxlocalkit/domain/common/test_market.py 迁移到 tests/unit/domain/common/test_market.py；
+38. 将 tdxlocalkit/domain/common/test_security_id.py 迁移到 tests/unit/domain/common/test_security_id.py；
+39. 删除源码目录中的误放测试文件；
+40. 本地测试通过：pytest 112 passed；
+41. 本地 lint 通过：ruff check . All checks passed；
+42. 本地 format 检查通过：ruff format --check . 43 files already formatted。
 ```
 
 ---
@@ -135,6 +159,16 @@ tdxlocalkit/domain/__init__.py
 tdxlocalkit/domain/common/__init__.py
 tdxlocalkit/domain/common/market.py
 tdxlocalkit/domain/common/security_id.py
+tdxlocalkit/io/__init__.py
+tdxlocalkit/io/filesystem.py
+tdxlocalkit/io/path_resolver.py
+tdxlocalkit/io/binary_reader.py
+tdxlocalkit/io/encoding.py
+tdxlocalkit/io/text_reader.py
+tdxlocalkit/formats/__init__.py
+tdxlocalkit/formats/fixed_binary.py
+tdxlocalkit/formats/ini_like.py
+tdxlocalkit/formats/kline_binary.py
 ```
 
 当前测试范围：
@@ -147,30 +181,40 @@ tests/unit/core/test_result.py
 tests/unit/core/test_registry.py
 tests/unit/domain/common/test_market.py
 tests/unit/domain/common/test_security_id.py
+tests/unit/io/test_path_resolver.py
+tests/unit/io/test_filesystem.py
+tests/unit/io/test_binary_reader.py
+tests/unit/io/test_encoding.py
+tests/unit/io/test_text_reader.py
+tests/unit/formats/test_fixed_binary.py
+tests/unit/formats/test_ini_like.py
+tests/unit/formats/test_kline_binary.py
 ```
 
 ---
 
 ## 7. 当前正在做的事情
 
-当前正在进入 Phase 1.3：
+当前正在进入 Phase 1.4：
 
 ```text
-Reader 与格式工具
+TNF parser
 ```
 
 需要实现：
 
 ```text
-1. 通用文件存在性检查；
-2. 文件大小读取；
-3. 二进制文件读取；
-4. 定长记录读取；
-5. 文本读取；
-6. 编码 fallback；
-7. 固定二进制格式校验；
-8. INI 风格文本工具；
-9. K 线二进制基础格式工具。
+1. Security 领域模型；
+2. SecurityType 初版；
+3. TNF FileSpec；
+4. TnfParser；
+5. TNF 基础 classifier；
+6. shs.tnf / szs.tnf / bjs.tnf 解析；
+7. code/name 解析；
+8. SecurityId 构造；
+9. header/raw_bytes/unknown 保留；
+10. ParseResult 返回；
+11. 对应单元测试。
 ```
 
 ---
@@ -180,33 +224,34 @@ Reader 与格式工具
 下一步优先创建或修改：
 
 ```text
-tdxlocalkit/io/filesystem.py
-tdxlocalkit/io/binary_reader.py
-tdxlocalkit/io/text_reader.py
-tdxlocalkit/io/encoding.py
-tdxlocalkit/formats/__init__.py
-tdxlocalkit/formats/fixed_binary.py
-tdxlocalkit/formats/ini_like.py
-tdxlocalkit/formats/kline_binary.py
-tests/unit/io/test_binary_reader.py
-tests/unit/io/test_text_reader.py
-tests/unit/io/test_encoding.py
-tests/unit/formats/__init__.py
-tests/unit/formats/test_fixed_binary.py
-tests/unit/formats/test_ini_like.py
-tests/unit/formats/test_kline_binary.py
+tdxlocalkit/domain/security/__init__.py
+tdxlocalkit/domain/security/models.py
+tdxlocalkit/domain/security/enums.py
+tdxlocalkit/domain/security/spec.py
+tdxlocalkit/domain/security/tnf.py
+tdxlocalkit/domain/security/classifier.py
+tests/unit/domain/security/__init__.py
+tests/unit/domain/security/test_models.py
+tests/unit/domain/security/test_spec.py
+tests/unit/domain/security/test_tnf.py
+tests/unit/domain/security/test_classifier.py
 ```
 
 具体实现顺序建议：
 
 ```text
-1. 扩展 filesystem.py：ensure_file_exists()、get_file_size()、read_bytes()；
-2. 实现 binary_reader.py：读取固定字节、迭代定长记录；
-3. 实现 encoding.py：编码 fallback；
-4. 实现 text_reader.py：文本读取；
-5. 实现 formats/fixed_binary.py：固定记录文件大小校验；
-6. 视文件充分性决定是否实现 ini_like.py 与 kline_binary.py；
-7. 编写对应 pytest 单元测试。
+1. 实现 SecurityType 初版；
+2. 实现 Security 模型，包含 security_id、code、name、market、raw、unknown、raw_bytes；
+3. 实现 TNF FileSpec，路径相对 TDX 根目录；
+4. 实现 TnfParser；
+5. 复用 formats/fixed_binary.py 校验 50 字节 header 和 360 字节记录；
+6. 复用 io/binary_reader.py 读取记录；
+7. 复用 io/encoding.py 解码 name；
+8. 根据文件名识别 Market；
+9. 构造 SecurityId；
+10. 保留未知字段；
+11. 编写 synthetic fixture 单元测试；
+12. 更新 TNF 文档和上下文文档。
 ```
 
 ---
@@ -354,14 +399,16 @@ docs/06-sessions/2026-07-02-phase-1.1-core-types.md
 下一轮可直接对 AI 说：
 
 ```text
-请先阅读我提供的项目上下文、架构文档、测试策略和当前代码。
-当前 TDXLocalKit 已完成 Phase 1.2：TDX 根目录识别。
-测试结果为 pytest 45 passed，ruff check . 通过，ruff format --check . 通过。
+请先阅读我提供的项目上下文、架构文档、测试策略、TNF 文件格式文档、ADR 和当前代码。
+当前 TDXLocalKit 已完成 Phase 1.3：Reader 与格式工具。
+测试结果为 pytest 112 passed，ruff check . 通过，ruff format --check . 通过。
 
-请继续 Phase 1.3：Reader 与格式工具。
-优先实现 io/filesystem.py 的文件辅助函数、io/binary_reader.py、io/text_reader.py、io/encoding.py 和 formats/fixed_binary.py。
-不要实现 TNF parser、DAY parser 或 TdxLocal。
-必须遵守 parser 不依赖 pandas、无效文件不得抛裸 FileNotFoundError、测试和文档同步更新。
+请继续 Phase 1.4：TNF parser。
+优先实现 domain/security/models.py、domain/security/enums.py、domain/security/spec.py、domain/security/tnf.py、domain/security/classifier.py 和 tests/unit/domain/security/ 下的对应测试。
+
+必须复用已实现的 io reader 与 formats/fixed_binary.py。
+不要实现 DAY parser、needini parser、TdxLocal、Repository 或 pandas 导出。
+必须遵守 parser 默认返回 ParseResult、parser 不依赖 pandas、未知字段不得丢弃、SecurityId 必须使用 market + code、FileSpec 路径必须相对 TDX 根目录、parser 层不得做根目录识别。
 ```
 
 ---

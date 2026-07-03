@@ -54,7 +54,8 @@
 | KI-019 | `io/path_resolver.py` 尚未实现 | Resolved | P0 | 原阻塞已解除 | Phase 1.2 已实现 `TdxRootLocator`、`TdxRootDiagnostic` 和相关测试 |
 | KI-020 | 根目录识别 fixture 尚未实现 | Resolved | P0 | 原阻塞已解除 | Phase 1.2 使用 pytest `tmp_path` 动态构造目录并完成测试 |
 | KI-021 | strict 模式根目录行为尚未代码落地 | Resolved | P0 | 原阻塞已解除 | `strict=True` 不自动修正已实现并测试 |
-| KI-022 | Reader 与格式工具尚未实现 | Open | P0 | 后续 TNF、DAY、needini parser 暂缺底层读取能力 | Phase 1.3 优先实现 `binary_reader.py`、`text_reader.py`、`encoding.py` 和 `formats/fixed_binary.py` |
+| KI-022 | Reader 与格式工具尚未实现 | Resolved | P0 | 原阻塞已解除 | Phase 1.3 已实现 `binary_reader.py`、`text_reader.py`、`encoding.py`、`formats/fixed_binary.py`、`formats/ini_like.py` 和 `formats/kline_binary.py`，测试通过 |
+| KI-023 | TNF parser 尚未实现 | Open | P0 | 证券档案解析暂不可用，后续 DAY、Repository 和高层 API 缺少证券基础信息 | Phase 1.4 优先实现 `domain/security` 模块、TNF FileSpec、TnfParser、Security 模型和测试 |
 
 ---
 

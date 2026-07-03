@@ -1403,6 +1403,76 @@ report.to_message()
 
 ---
 
+### 19.9 Phase 1.3 Reader 与格式工具实现状态
+
+截至 2026-07-03，Phase 1.3 已完成底层 Reader 与通用格式工具初版实现。
+
+已实现 IO 文件：
+
+```text
+tdxlocalkit/io/filesystem.py
+tdxlocalkit/io/binary_reader.py
+tdxlocalkit/io/encoding.py
+tdxlocalkit/io/text_reader.py
+tdxlocalkit/io/__init__.py
+```
+
+已实现 formats 文件：
+
+```text
+tdxlocalkit/formats/__init__.py
+tdxlocalkit/formats/fixed_binary.py
+tdxlocalkit/formats/ini_like.py
+tdxlocalkit/formats/kline_binary.py
+```
+
+核心能力：
+
+1. `ensure_file_exists()`：文件存在性与普通文件检查；
+2. `get_file_size()`：文件大小读取；
+3. `read_bytes()`：完整 bytes 读取；
+4. `read_binary_file()`：二进制文件完整读取；
+5. `read_bytes_range()`：指定偏移和长度读取；
+6. `iter_fixed_records()`：按固定长度迭代二进制记录；
+7. `decode_text_with_fallback()`：按编码列表 fallback 解码；
+8. `read_text()`：指定编码文本读取；
+9. `read_text_with_fallback()`：文本文件 fallback 解码；
+10. `FixedRecordLayout`：定长记录布局；
+11. `validate_fixed_record_file()`：定长记录文件大小校验；
+12. `calculate_fixed_record_count()`：定长记录数量计算；
+13. `split_fixed_records()`：bytes 切分为定长记录；
+14. `iter_ini_like_lines()`：INI-like 文本行解析；
+15. `parse_ini_like_text()`：INI-like 文本解析为嵌套字典；
+16. `validate_kline_file_size()`：K 线 32 字节记录文件大小校验；
+17. `calculate_kline_record_count()`：K 线记录数量计算。
+
+职责边界：
+
+1. `io/` 只负责文件读取、编码和底层字节访问；
+2. `formats/` 只负责通用格式结构校验和切分；
+3. 本阶段未实现 TNF、DAY、minute 或 needini parser；
+4. 本阶段未引入 pandas、polars、pyarrow；
+5. 本阶段未改变根目录识别策略；
+6. 本阶段未新增 FileSpec。
+
+本阶段还修正了测试职责边界：
+
+```text
+tdxlocalkit/domain/common/test_market.py
+tdxlocalkit/domain/common/test_security_id.py
+```
+
+已迁移到：
+
+```text
+tests/unit/domain/common/test_market.py
+tests/unit/domain/common/test_security_id.py
+```
+
+源码包目录不再混入 pytest 测试文件。
+
+---
+
 ## 20. 性能与内存策略
 
 TDXLocalKit 应支持：
